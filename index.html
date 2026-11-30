@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Το παιχνίδι μας</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Δοκιμαστική σελίδα: άγγιξε την οθόνη και βγαίνουν χρωματιστές μπάλες.
+const c = document.getElementById("c"), g = c.getContext("2d");
+let balls = [];
+function size() { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", size); size();
+c.addEventListener("pointerdown", e => {
+  for (let i = 0; i < 12; i++) balls.push({ x: e.clientX, y: e.clientY, vx: Math.random() * 8 - 4, vy: -Math.random() * 9, h: Math.random() * 360, r: 8 + Math.random() * 14 });
+});
+function frame() {
+  g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  g.clearRect(0, 0, innerWidth, innerHeight);
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 28px sans-serif";
+  g.fillText("Το παιχνίδι μας", innerWidth / 2, innerHeight / 2 - 20);
+  g.font = "18px sans-serif"; g.fillText("Έρχεται σύντομα! Άγγιξε την οθόνη.", innerWidth / 2, innerHeight / 2 + 20);
+  for (const b of balls) {
+    b.vy += .25; b.x += b.vx; b.y += b.vy;
+    g.fillStyle = `hsl(${b.h} 90% 65%)`; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill();
+  }
+  balls = balls.filter(b => b.y < innerHeight + 40);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
