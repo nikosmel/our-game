@@ -19,9 +19,12 @@ svg{flex:1;min-height:0;width:100%}
 @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
 @keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff200)}}
 #over{position:fixed;inset:0;background:#2b3a67ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#over{overflow:auto;justify-content:safe center}
+#prize{background:#fff;color:#2b3a67;border-radius:20px;padding:12px;max-width:420px}#pimg{width:100%;max-height:34vh;object-fit:contain;border-radius:12px}#prize h2{margin:8px 0 4px}#prize p{font-size:17px!important;line-height:1.35}#pcred{display:block;margin-top:8px;font-size:11px;color:#667}#pcred a{color:#667}
+#over.won{gap:10px;padding:12px}.won #rooms{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px}.won .go{font-size:17px;padding:12px 16px}.won h1{font-size:26px!important}
 #over h1{margin:0;font-size:32px}#over p{margin:0;font-size:19px}
 #rooms{display:flex;flex-direction:column;gap:16px}
-.go{font:700 24px -apple-system,sans-serif;padding:16px 36px;border:0;border-radius:40px;background:#ffd23f;color:#2b3a67}
+.go{font:700 22px -apple-system,sans-serif;padding:16px 36px;border:0;border-radius:40px;background:#ffd23f;color:#2b3a67}
 </style>
 </head>
 <body>
@@ -144,7 +147,7 @@ svg{flex:1;min-height:0;width:100%}
   </g>
   </g>
 </svg>
-<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button><button class="go" data-room="kitchen">🍳 Κουζίνα</button></div></div>
+<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><div id="prize" style="display:none"><img id="pimg" onerror="this.style.display='none'"><h2 id="pname"></h2><p id="ptext"></p><small id="pcred"></small></div><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button><button class="go" data-room="kitchen">🍳 Κουζίνα</button></div></div>
 <script>
 // Τα σχήματα που ξέρει το παιχνίδι
 const SHAPES = {
@@ -156,7 +159,31 @@ const SHAPES = {
   sph:  { ask: "Βρες μια σφαίρα", name: "σφαίρα" },
   cyl:  { ask: "Βρες έναν κύλινδρο", name: "κύλινδρος" },
 };
-const GOAL = 5, $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
+// Κάρτες με σπάνια ζώα: επιβράβευση για κάθε νίκη. Φωτογραφίες από το Wikimedia Commons.
+const ANIMALS = [
+  {"img": "animal-redpanda.jpg", "name": "Κόκκινο πάντα", "text": "Ζει στα βουνά των Ιμαλαΐων και της Κίνας και τρώει κυρίως μπαμπού. Όταν κρυώνει, τυλίγεται με τη φουντωτή ουρά του σαν κουβέρτα!", "by": "Mathias Appel", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"},
+  {"img": "animal-axolotl.jpg", "name": "Αξολότλ", "text": "Ζει σε νερά κοντά στην Πόλη του Μεξικού. Αν χάσει ένα πόδι, μπορεί να του ξαναφυτρώσει!", "by": "LoKiLeCh", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "src": "https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg"},
+  {"img": "animal-okapi.jpg", "name": "Οκάπι", "text": "Έχει ρίγες σαν ζέβρα, αλλά είναι συγγενής της καμηλοπάρδαλης! Ζει στα δάση του Κονγκό και η γλώσσα του φτάνει μέχρι τα αυτιά του.", "by": "Daniel Jolivet", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"},
+  {"img": "animal-kakapo.jpg", "name": "Κακάπο", "text": "Είναι ο πιο βαρύς παπαγάλος του κόσμου και δεν μπορεί να πετάξει. Ζει στη Νέα Ζηλανδία και έχουν μείνει μόνο λίγες εκατοντάδες.", "by": "Department of Conservation (NZ)", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg"},
+  {"img": "animal-pangolin.jpg", "name": "Παγκολίνος", "text": "Είναι το μόνο θηλαστικό με λέπια! Όταν φοβάται, κουλουριάζεται σαν μπάλα. Τρώει μυρμήγκια και τερμίτες.", "by": "David Brossard / U.S. Fish and Wildlife Service", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Manis_temminckii_(29645803646).jpg"},
+  {"img": "animal-snowleopard.jpg", "name": "Λεοπάρδαλη του χιονιού", "text": "Ζει στα ψηλά χιονισμένα βουνά της Ασίας. Τυλίγει τη μακριά ουρά της γύρω της για να ζεσταθεί.", "by": "Irbis1983", "lic": "Public domain", "licUrl": "", "src": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"},
+  {"img": "animal-seal.jpg", "name": "Μεσογειακή φώκια", "text": "Είναι από τις πιο σπάνιες φώκιες του κόσμου, και πολλές ζουν στην Ελλάδα! Γεννάει τα μωρά της σε θαλασσινές σπηλιές.", "by": "Marinko Babić", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Monachus_monachus_DSC_0274.jpg"},
+  {"img": "animal-shoebill.jpg", "name": "Παπουτσοράμφος", "text": "Το ράμφος του μοιάζει με παπούτσι! Ζει στους βάλτους της Αφρικής και στέκεται ακίνητος πολλή ώρα για να πιάσει ψάρια.", "by": "Bob Owen", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Balaeniceps_rex_-Ueno_Zoo,_Tokyo,_Japan-8a.jpg"},
+];
+let bag = [], prize;
+function nextAnimal() {
+  if (!bag.length) bag = ANIMALS.filter(a => a !== prize).sort(() => Math.random() - .5);
+  prize = bag.pop(); new Image().src = prize.img;
+}
+function link(href, text) { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
+function showPrize() {
+  $("pimg").style.display = ""; $("pimg").src = prize.img; $("pimg").alt = prize.name;
+  $("pname").textContent = prize.name; $("ptext").textContent = prize.text;
+  $("pcred").replaceChildren("Φωτογραφία: " + prize.by + " · ", prize.licUrl ? link(prize.licUrl, prize.lic) : prize.lic, " · ", link(prize.src, "Wikimedia Commons"));
+  $("prize").style.display = "";
+}
+const GOAL = 5;
 let want, stars, locked = true, audio;
 function say(t) {
   if (!("speechSynthesis" in window)) return;
@@ -199,15 +226,16 @@ document.querySelector("svg").addEventListener("click", e => {
   }
 });
 function win() {
-  $("ot").textContent = "Κέρδισες! 🏆"; $("op").textContent = "Βρήκες " + GOAL + " σχήματα! Πού θέλεις να παίξεις τώρα;";
-  $("over").style.display = "flex"; beep([523, 659, 784, 1047]); say("Κέρδισες!");
+  $("ot").textContent = "Κέρδισες! 🏆"; $("op").textContent = "Πού θέλεις να παίξεις τώρα;";
+  showPrize(); $("over").classList.add("won"); $("over").style.display = "flex"; $("over").scrollTop = 0; beep([523, 659, 784, 1047]);
+  say("Κέρδισες! " + prize.name + ". " + prize.text);
 }
 $("ask").onclick = () => { if (want) say(SHAPES[want].ask); };
 document.querySelectorAll(".go").forEach(b => b.onclick = () => {
   const A = window.AudioContext || window.webkitAudioContext;
   if (A) { audio = audio || new A(); audio.resume(); }
   document.querySelectorAll(".room").forEach(r => r.style.display = r.id === b.dataset.room ? "" : "none");
-  stars = 0; draw(); $("over").style.display = "none"; next();
+  nextAnimal(); stars = 0; draw(); $("over").style.display = "none"; next();
 });
 </script>
 </body>
