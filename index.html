@@ -20,12 +20,14 @@ svg{flex:1;min-height:0;width:100%}
 @keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff200)}}
 #over{position:fixed;inset:0;background:#2b3a67ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
 #over h1{margin:0;font-size:32px}#over p{margin:0;font-size:19px}
-#go{font:700 24px -apple-system,sans-serif;padding:16px 36px;border:0;border-radius:40px;background:#ffd23f;color:#2b3a67}
+#rooms{display:flex;flex-direction:column;gap:16px}
+.go{font:700 24px -apple-system,sans-serif;padding:16px 36px;border:0;border-radius:40px;background:#ffd23f;color:#2b3a67}
 </style>
 </head>
 <body>
 <div id="top"><button id="ask"></button><div id="stars"></div><div id="msg"></div></div>
 <svg viewBox="0 0 400 520" aria-label="Δωμάτιο">
+  <g id="bedroom" class="room">
   <rect width="400" height="370" fill="#f7e3c5"/><rect y="370" width="400" height="150" fill="#c99562"/>
   <g stroke="#4a3426" stroke-width="3" stroke-linejoin="round">
     <path d="M0 18H400" fill="none"/>
@@ -45,8 +47,31 @@ svg{flex:1;min-height:0;width:100%}
     <circle data-s="circ" cx="280" cy="485" r="20" fill="#ffd23f"/>
     <rect data-s="sq" x="320" y="445" width="56" height="56" fill="#4ecdc4"/>
   </g>
+  </g>
+  <g id="yard" class="room" style="display:none">
+  <rect width="400" height="300" fill="#bfe6ff"/><rect y="300" width="400" height="220" fill="#8fd16a"/>
+  <g stroke="#4a3426" stroke-width="3" stroke-linejoin="round">
+    <rect data-s="rect" x="72" y="180" width="36" height="150" fill="#8a5a36"/>
+    <circle data-s="circ" cx="90" cy="125" r="72" fill="#4caf50"/>
+    <rect data-s="rect" x="192" y="245" width="32" height="75" fill="#8a5a36"/>
+    <polygon data-s="tri" points="148,245 268,245 208,110" fill="#2e8b57"/>
+    <rect data-s="rect" x="322" y="240" width="32" height="95" fill="#8a5a36"/>
+    <polygon data-s="tri" points="282,240 394,240 338,70" fill="#3fa35f"/>
+    <path d="M55 410V440" fill="none" stroke="#2f8f4e" stroke-width="5"/>
+    <g data-s="circ"><circle cx="55" cy="368" r="13" fill="#ff5d8f"/><circle cx="72" cy="385" r="13" fill="#ff5d8f"/><circle cx="55" cy="402" r="13" fill="#ff5d8f"/><circle cx="38" cy="385" r="13" fill="#ff5d8f"/><circle cx="55" cy="385" r="13" fill="#ffd23f"/></g>
+    <rect data-s="sq" x="31" y="440" width="48" height="48" fill="#d9774a"/>
+    <path d="M150 400V440" fill="none" stroke="#2f8f4e" stroke-width="5"/>
+    <g data-s="circ"><circle cx="150" cy="358" r="13" fill="#b57bee"/><circle cx="167" cy="375" r="13" fill="#b57bee"/><circle cx="150" cy="392" r="13" fill="#b57bee"/><circle cx="133" cy="375" r="13" fill="#b57bee"/><circle cx="150" cy="375" r="13" fill="#ffd23f"/></g>
+    <rect data-s="sq" x="126" y="440" width="48" height="48" fill="#d9774a"/>
+    <path d="M245 415V440" fill="none" stroke="#2f8f4e" stroke-width="5"/>
+    <g data-s="circ"><circle cx="245" cy="373" r="13" fill="#ff8a5c"/><circle cx="262" cy="390" r="13" fill="#ff8a5c"/><circle cx="245" cy="407" r="13" fill="#ff8a5c"/><circle cx="228" cy="390" r="13" fill="#ff8a5c"/><circle cx="245" cy="390" r="13" fill="#ffd23f"/></g>
+    <rect data-s="sq" x="221" y="440" width="48" height="48" fill="#d9774a"/>
+    <circle data-s="circ" cx="340" cy="450" r="38" fill="#ff4d4d"/>
+    <path d="M302 450Q340 428 378 450" fill="none" stroke="#fff" pointer-events="none"/>
+  </g>
+  </g>
 </svg>
-<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το μέσα στο δωμάτιο.</p><button id="go">Παίξε</button></div>
+<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button></div></div>
 <script>
 // Τα σχήματα που ξέρει το παιχνίδι
 const SHAPES = {
@@ -96,15 +121,16 @@ document.querySelector("svg").addEventListener("click", e => {
   }
 });
 function win() {
-  $("ot").textContent = "Κέρδισες! 🏆"; $("op").textContent = "Βρήκες " + GOAL + " σχήματα!"; $("go").textContent = "Παίξε ξανά";
+  $("ot").textContent = "Κέρδισες! 🏆"; $("op").textContent = "Βρήκες " + GOAL + " σχήματα! Πού θέλεις να παίξεις τώρα;";
   $("over").style.display = "flex"; beep([523, 659, 784, 1047]); say("Κέρδισες!");
 }
 $("ask").onclick = () => { if (want) say(SHAPES[want].ask); };
-$("go").onclick = () => {
+document.querySelectorAll(".go").forEach(b => b.onclick = () => {
   const A = window.AudioContext || window.webkitAudioContext;
   if (A) { audio = audio || new A(); audio.resume(); }
+  document.querySelectorAll(".room").forEach(r => r.style.display = r.id === b.dataset.room ? "" : "none");
   stars = 0; draw(); $("over").style.display = "none"; next();
-};
+});
 </script>
 </body>
 </html>
