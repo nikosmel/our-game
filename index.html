@@ -6,35 +6,105 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Το παιχνίδι μας</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;touch-action:none;-webkit-user-select:none;user-select:none}
-canvas{display:block;width:100%;height:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b3a67;font-family:-apple-system,"Segoe UI",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
+#top{text-align:center;color:#fff;padding:10px 12px 6px}
+#ask{font-size:22px;font-weight:700;background:none;border:0;color:#fff;font-family:inherit;padding:6px}
+#stars{font-size:24px;letter-spacing:4px;min-height:30px}
+#msg{min-height:24px;font-size:17px;color:#ffe9a8}
+svg{flex:1;min-height:0;width:100%}
+[data-s]{cursor:pointer}
+.wrong{animation:shake .4s}
+.right{animation:glow .7s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+@keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff200)}}
+#over{position:fixed;inset:0;background:#2b3a67ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#over h1{margin:0;font-size:32px}#over p{margin:0;font-size:19px}
+#go{font:700 24px -apple-system,sans-serif;padding:16px 36px;border:0;border-radius:40px;background:#ffd23f;color:#2b3a67}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div id="top"><button id="ask"></button><div id="stars"></div><div id="msg"></div></div>
+<svg viewBox="0 0 400 520" aria-label="Δωμάτιο">
+  <rect width="400" height="370" fill="#f7e3c5"/><rect y="370" width="400" height="150" fill="#c99562"/>
+  <g stroke="#4a3426" stroke-width="3" stroke-linejoin="round">
+    <path d="M0 18H400" fill="none"/>
+    <polygon data-s="tri" points="30,18 80,18 55,62" fill="#ef6f6c"/>
+    <polygon data-s="tri" points="130,18 180,18 155,62" fill="#56b870"/>
+    <polygon data-s="tri" points="230,18 280,18 255,62" fill="#5b8def"/>
+    <g data-s="sq"><rect x="35" y="85" width="100" height="100" fill="#a8dcff"/><path d="M85 85V185M35 135H135" fill="none"/></g>
+    <g data-s="circ"><circle cx="195" cy="125" r="34" fill="#fff"/><path d="M195 125V103M195 125H210" fill="none"/></g>
+    <rect data-s="sq" x="170" y="185" width="54" height="54" fill="#d9a5f0"/>
+    <g data-s="rect"><rect x="262" y="100" width="58" height="270" fill="#a9714b"/><path d="M310 220V255" fill="none" stroke-width="5"/></g>
+    <g data-s="rect"><rect x="320" y="100" width="58" height="270" fill="#a9714b"/><path d="M330 220V255" fill="none" stroke-width="5"/></g>
+    <rect data-s="rect" x="20" y="265" width="28" height="125" fill="#7a4b2c"/>
+    <rect data-s="rect" x="48" y="325" width="190" height="55" fill="#6fa8dc"/>
+    <rect data-s="sq" x="52" y="281" width="44" height="44" fill="#fff"/>
+    <polygon data-s="tri" points="60,505 160,505 110,415" fill="#ff9f43"/>
+    <circle data-s="circ" cx="215" cy="465" r="34" fill="#ff5d8f"/>
+    <circle data-s="circ" cx="280" cy="485" r="20" fill="#ffd23f"/>
+    <rect data-s="sq" x="320" y="445" width="56" height="56" fill="#4ecdc4"/>
+  </g>
+</svg>
+<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το μέσα στο δωμάτιο.</p><button id="go">Παίξε</button></div>
 <script>
-// Δοκιμαστική σελίδα: άγγιξε την οθόνη και βγαίνουν χρωματιστές μπάλες.
-const c = document.getElementById("c"), g = c.getContext("2d");
-let balls = [];
-function size() { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }
-addEventListener("resize", size); size();
-c.addEventListener("pointerdown", e => {
-  for (let i = 0; i < 12; i++) balls.push({ x: e.clientX, y: e.clientY, vx: Math.random() * 8 - 4, vy: -Math.random() * 9, h: Math.random() * 360, r: 8 + Math.random() * 14 });
-});
-function frame() {
-  g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  g.clearRect(0, 0, innerWidth, innerHeight);
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 28px sans-serif";
-  g.fillText("Το παιχνίδι μας", innerWidth / 2, innerHeight / 2 - 20);
-  g.font = "18px sans-serif"; g.fillText("Έρχεται σύντομα! Άγγιξε την οθόνη.", innerWidth / 2, innerHeight / 2 + 20);
-  for (const b of balls) {
-    b.vy += .25; b.x += b.vx; b.y += b.vy;
-    g.fillStyle = `hsl(${b.h} 90% 65%)`; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill();
-  }
-  balls = balls.filter(b => b.y < innerHeight + 40);
-  requestAnimationFrame(frame);
+// Τα σχήματα που ξέρει το παιχνίδι
+const SHAPES = {
+  circ: { ask: "Βρες έναν κύκλο", name: "κύκλος" },
+  sq:   { ask: "Βρες ένα τετράγωνο", name: "τετράγωνο" },
+  rect: { ask: "Βρες ένα ορθογώνιο παραλληλόγραμμο", name: "ορθογώνιο παραλληλόγραμμο" },
+  tri:  { ask: "Βρες ένα τρίγωνο", name: "τρίγωνο" },
+};
+const GOAL = 5, $ = id => document.getElementById(id);
+let want, stars, locked = true, audio;
+function say(t) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = "el-GR"; u.rate = .9; speechSynthesis.speak(u);
 }
-frame();
+function beep(notes) {
+  if (!audio) return;
+  notes.forEach((f, i) => {
+    const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + i * .13;
+    o.frequency.value = f; v.gain.setValueAtTime(.15, t); v.gain.exponentialRampToValueAtTime(.001, t + .25);
+    o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .26);
+  });
+}
+function next() {
+  const keys = Object.keys(SHAPES).filter(k => k !== want);
+  want = keys[Math.floor(Math.random() * keys.length)];
+  $("ask").textContent = SHAPES[want].ask + " 🔊"; $("msg").textContent = ""; locked = false;
+  say(SHAPES[want].ask);
+}
+function draw() { $("stars").textContent = "⭐".repeat(stars) + "☆".repeat(GOAL - stars); }
+function anim(el, c) { el.classList.remove("right", "wrong"); el.getBoundingClientRect(); el.classList.add(c); }
+// Ένα τετράγωνο είναι και ορθογώνιο παραλληλόγραμμο, οπότε μετράει κι αυτό!
+const fits = s => s === want || (want === "rect" && s === "sq");
+document.querySelector("svg").addEventListener("click", e => {
+  const el = e.target.closest("[data-s]");
+  if (!el || locked) return;
+  const s = el.dataset.s;
+  if (fits(s)) {
+    locked = true; stars++; draw(); anim(el, "right"); beep([523, 659, 784]);
+    const m = s === want ? "Μπράβο!" : "Μπράβο! Το τετράγωνο είναι και ορθογώνιο παραλληλόγραμμο!";
+    $("msg").textContent = m + " 🎉"; say(m);
+    setTimeout(stars < GOAL ? next : win, s === want ? 1600 : 4000);
+  } else {
+    anim(el, "wrong"); beep([220]);
+    const m = "Αυτό είναι " + SHAPES[s].name + ". Ψάξε ξανά!";
+    $("msg").textContent = m; say(m);
+  }
+});
+function win() {
+  $("ot").textContent = "Κέρδισες! 🏆"; $("op").textContent = "Βρήκες " + GOAL + " σχήματα!"; $("go").textContent = "Παίξε ξανά";
+  $("over").style.display = "flex"; beep([523, 659, 784, 1047]); say("Κέρδισες!");
+}
+$("ask").onclick = () => { if (want) say(SHAPES[want].ask); };
+$("go").onclick = () => {
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (A) { audio = audio || new A(); audio.resume(); }
+  stars = 0; draw(); $("over").style.display = "none"; next();
+};
 </script>
 </body>
 </html>
