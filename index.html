@@ -70,8 +70,31 @@ svg{flex:1;min-height:0;width:100%}
     <path d="M302 450Q340 428 378 450" fill="none" stroke="#fff" pointer-events="none"/>
   </g>
   </g>
+  <g id="kitchen" class="room" style="display:none">
+  <rect width="400" height="520" fill="#fdf0d0"/><rect y="430" width="400" height="90" fill="#d9c2a3"/>
+  <g stroke="#4a3426" stroke-width="3" stroke-linejoin="round">
+    <rect data-s="rect" x="32" y="455" width="30" height="58" fill="#8a5a36"/>
+    <rect data-s="rect" x="338" y="455" width="30" height="58" fill="#8a5a36"/>
+    <rect data-s="rect" x="12" y="145" width="376" height="310" fill="#c98b55"/>
+    <circle data-s="circ" cx="112" cy="222" r="66" fill="#fff"/>
+    <circle cx="112" cy="222" r="54" fill="none" stroke="#b9cbe0" stroke-width="2" pointer-events="none"/>
+    <circle data-s="circ" cx="288" cy="222" r="66" fill="#fff"/>
+    <circle cx="288" cy="222" r="54" fill="none" stroke="#b9cbe0" stroke-width="2" pointer-events="none"/>
+    <circle data-s="circ" cx="112" cy="378" r="66" fill="#fff"/>
+    <circle cx="112" cy="378" r="54" fill="none" stroke="#b9cbe0" stroke-width="2" pointer-events="none"/>
+    <circle data-s="circ" cx="288" cy="378" r="66" fill="#fff"/>
+    <circle cx="288" cy="378" r="54" fill="none" stroke="#b9cbe0" stroke-width="2" pointer-events="none"/>
+    <rect data-s="sq" x="248" y="178" width="52" height="52" fill="#d99a4e"/>
+    <rect data-s="sq" x="292" y="228" width="36" height="36" fill="#ffd23f"/>
+    <polygon data-s="tri" points="72,370 152,370 112,328" fill="#d99a4e"/>
+    <polygon data-s="tri" points="72,386 152,386 112,428" fill="#e8b36a"/>
+    <rect data-s="rect" x="252" y="342" width="28" height="72" fill="#d99a4e"/>
+    <rect data-s="rect" x="296" y="342" width="28" height="72" fill="#e8b36a"/>
+    <g data-s="circ"><circle cx="112" cy="222" r="44" fill="#fffdf5"/><circle cx="112" cy="222" r="20" fill="#ffb703"/></g>
+  </g>
+  </g>
 </svg>
-<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button></div></div>
+<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button><button class="go" data-room="kitchen">🍳 Κουζίνα</button></div></div>
 <script>
 // Τα σχήματα που ξέρει το παιχνίδι
 const SHAPES = {
