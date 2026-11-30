@@ -20,7 +20,9 @@ svg{flex:1;min-height:0;width:100%}
 @keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff200)}}
 #over{position:fixed;inset:0;background:#2b3a67ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
 #over{overflow:auto;justify-content:safe center}
-#prize{background:#fff;color:#2b3a67;border-radius:20px;padding:12px;max-width:420px}#pimg{width:100%;max-height:34vh;object-fit:contain;border-radius:12px}#prize h2{margin:8px 0 4px}#prize p{font-size:17px!important;line-height:1.35}#pcred{display:block;margin-top:8px;font-size:11px;color:#667}#pcred a{color:#667}
+#prize{background:#fff;color:#2b3a67;border-radius:20px;padding:12px;max-width:420px}#pimg{width:100%;max-height:34vh;object-fit:contain;border-radius:12px}#pinfo{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:15px;line-height:1.4}
+#quiz{position:fixed;inset:0;z-index:2;background:#2b3a67f2;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:20px;text-align:center;overflow:auto}#quiz h2{margin:0;font-size:24px}#qa{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}#qa button{font:700 20px -apple-system,sans-serif;padding:14px;border:0;border-radius:30px;background:#ffd23f;color:#2b3a67}#qa button.no{background:#8b94ad;color:#dde}#qa button.yes{background:#56b870;color:#fff}#qm{min-height:24px;margin:0;font-size:18px;color:#ffe9a8}
+#prize h2{margin:8px 0 4px}#prize p{font-size:17px!important;line-height:1.35}#pcred{display:block;margin-top:8px;font-size:11px;color:#667}#pcred a{color:#667}
 #over.won{gap:10px;padding:12px}.won #rooms{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px}.won .go{font-size:17px;padding:12px 16px}.won h1{font-size:26px!important}
 #over h1{margin:0;font-size:32px}#over p{margin:0;font-size:19px}
 #rooms{display:flex;flex-direction:column;gap:16px}
@@ -147,7 +149,8 @@ svg{flex:1;min-height:0;width:100%}
   </g>
   </g>
 </svg>
-<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><div id="prize" style="display:none"><img id="pimg" onerror="this.style.display='none'"><h2 id="pname"></h2><p id="ptext"></p><small id="pcred"></small></div><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button><button class="go" data-room="kitchen">🍳 Κουζίνα</button></div></div>
+<div id="quiz"><h2>🧠 Ερώτηση!</h2><h2 id="qq"></h2><div id="qa"></div><p id="qm"></p></div>
+<div id="over"><h1 id="ot">Βρες το σχήμα! 🔎</h1><div id="prize" style="display:none"><img id="pimg" onerror="this.style.display='none'"><h2 id="pname"></h2><p id="ptext"></p><ul id="pinfo"></ul><small id="pcred"></small></div><p id="op">Άκου ποιο σχήμα ψάχνουμε και άγγιξέ το. Πού θέλεις να παίξεις;</p><div id="rooms"><button class="go" data-room="bedroom">🛏️ Υπνοδωμάτιο</button><button class="go" data-room="yard">🌳 Αυλή</button><button class="go" data-room="kitchen">🍳 Κουζίνα</button></div></div>
 <script>
 // Τα σχήματα που ξέρει το παιχνίδι
 const SHAPES = {
@@ -162,14 +165,22 @@ const SHAPES = {
 const $ = id => document.getElementById(id);
 // Κάρτες με σπάνια ζώα: επιβράβευση για κάθε νίκη. Φωτογραφίες από το Wikimedia Commons.
 const ANIMALS = [
-  {"img": "animal-redpanda.jpg", "name": "Κόκκινο πάντα", "text": "Ζει στα βουνά των Ιμαλαΐων και της Κίνας και τρώει κυρίως μπαμπού. Όταν κρυώνει, τυλίγεται με τη φουντωτή ουρά του σαν κουβέρτα!", "by": "Mathias Appel", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"},
-  {"img": "animal-axolotl.jpg", "name": "Αξολότλ", "text": "Ζει σε νερά κοντά στην Πόλη του Μεξικού. Αν χάσει ένα πόδι, μπορεί να του ξαναφυτρώσει!", "by": "LoKiLeCh", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "src": "https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg"},
-  {"img": "animal-okapi.jpg", "name": "Οκάπι", "text": "Έχει ρίγες σαν ζέβρα, αλλά είναι συγγενής της καμηλοπάρδαλης! Ζει στα δάση του Κονγκό και η γλώσσα του φτάνει μέχρι τα αυτιά του.", "by": "Daniel Jolivet", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"},
-  {"img": "animal-kakapo.jpg", "name": "Κακάπο", "text": "Είναι ο πιο βαρύς παπαγάλος του κόσμου και δεν μπορεί να πετάξει. Ζει στη Νέα Ζηλανδία και έχουν μείνει μόνο λίγες εκατοντάδες.", "by": "Department of Conservation (NZ)", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg"},
-  {"img": "animal-pangolin.jpg", "name": "Παγκολίνος", "text": "Είναι το μόνο θηλαστικό με λέπια! Όταν φοβάται, κουλουριάζεται σαν μπάλα. Τρώει μυρμήγκια και τερμίτες.", "by": "David Brossard / U.S. Fish and Wildlife Service", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Manis_temminckii_(29645803646).jpg"},
-  {"img": "animal-snowleopard.jpg", "name": "Λεοπάρδαλη του χιονιού", "text": "Ζει στα ψηλά χιονισμένα βουνά της Ασίας. Τυλίγει τη μακριά ουρά της γύρω της για να ζεσταθεί.", "by": "Irbis1983", "lic": "Public domain", "licUrl": "", "src": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"},
-  {"img": "animal-seal.jpg", "name": "Μεσογειακή φώκια", "text": "Είναι από τις πιο σπάνιες φώκιες του κόσμου, και πολλές ζουν στην Ελλάδα! Γεννάει τα μωρά της σε θαλασσινές σπηλιές.", "by": "Marinko Babić", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Monachus_monachus_DSC_0274.jpg"},
-  {"img": "animal-shoebill.jpg", "name": "Παπουτσοράμφος", "text": "Το ράμφος του μοιάζει με παπούτσι! Ζει στους βάλτους της Αφρικής και στέκεται ακίνητος πολλή ώρα για να πιάσει ψάρια.", "by": "Bob Owen", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Balaeniceps_rex_-Ueno_Zoo,_Tokyo,_Japan-8a.jpg"},
+  {"img": "animal-redpanda.jpg", "info": [["📍 Ζει", "Στα δάση των ανατολικών Ιμαλαΐων και της νοτιοδυτικής Κίνας"], ["🍽️ Τρώει", "Κυρίως μπαμπού, αλλά και φρούτα και άνθη"], ["📏 Μέγεθος", "Σώμα 51-63 εκατοστά και φουντωτή ουρά, 3 έως 15 κιλά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει, γιατί κόβονται τα δάση του"]], "name": "Κόκκινο πάντα", "text": "Ζει στα βουνά των Ιμαλαΐων και της Κίνας και τρώει κυρίως μπαμπού. Όταν κρυώνει, τυλίγεται με τη φουντωτή ουρά του σαν κουβέρτα!", "by": "Mathias Appel", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"},
+  {"img": "animal-axolotl.jpg", "info": [["📍 Ζει", "Σε λίμνες και κανάλια κοντά στην Πόλη του Μεξικού"], ["🍽️ Τρώει", "Σκουλήκια, έντομα και μικρά ψάρια"], ["📏 Μέγεθος", "Περίπου 23 εκατοστά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει πάρα πολύ: 50 έως 1.000 στη φύση"]], "name": "Αξολότλ", "text": "Ζει σε νερά κοντά στην Πόλη του Μεξικού. Αν χάσει ένα πόδι, μπορεί να του ξαναφυτρώσει!", "by": "LoKiLeCh", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "src": "https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg"},
+  {"img": "animal-okapi.jpg", "info": [["📍 Ζει", "Στα δάση του Κονγκό, στην Αφρική"], ["🍽️ Τρώει", "Φύλλα, μπουμπούκια, χόρτα και φρούτα"], ["📏 Μέγεθος", "1,5 μέτρο ψηλό στον ώμο, 200 έως 350 κιλά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει"]], "name": "Οκάπι", "text": "Έχει ρίγες σαν ζέβρα, αλλά είναι συγγενής της καμηλοπάρδαλης! Ζει στα δάση του Κονγκό και η γλώσσα του φτάνει μέχρι τα αυτιά του.", "by": "Daniel Jolivet", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"},
+  {"img": "animal-kakapo.jpg", "info": [["📍 Ζει", "Σε λίγα μικρά νησιά της Νέας Ζηλανδίας"], ["🍽️ Τρώει", "Μόνο φυτά"], ["📏 Μέγεθος", "Έως 64 εκατοστά και έως 3 κιλά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει πάρα πολύ: ζουν μόνο 325 (2026)"]], "name": "Κακάπο", "text": "Είναι ο πιο βαρύς παπαγάλος του κόσμου και ο μόνος που δεν πετάει! Μπορεί να ζήσει πολλά πολλά χρόνια.", "by": "Department of Conservation (NZ)", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg"},
+  {"img": "animal-pangolin.jpg", "info": [["📍 Ζει", "Στην Αφρική (υπάρχουν και είδη στην Ασία)"], ["🍽️ Τρώει", "Μυρμήγκια και τερμίτες, με τη μακριά γλώσσα του"], ["📏 Μέγεθος", "Τα διάφορα είδη: 30 έως 100 εκατοστά"], ["⚠️ Πόσο σπάνιο", "Απειλείται, γιατί το κυνηγούν για τα λέπια του"]], "name": "Παγκολίνος", "text": "Είναι το μόνο θηλαστικό με λέπια! Όταν φοβάται, κουλουριάζεται σαν μπάλα. Τρώει μυρμήγκια και τερμίτες.", "by": "David Brossard / U.S. Fish and Wildlife Service", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Manis_temminckii_(29645803646).jpg"},
+  {"img": "animal-snowleopard.jpg", "info": [["📍 Ζει", "Στα βουνά της Ασίας, στα 3.000-4.500 μέτρα"], ["🍽️ Τρώει", "Άγρια κατσίκια και άλλα ζώα"], ["❄️ Σώμα", "Φαρδιά πόδια και χοντρή ουρά για το κρύο"], ["⚠️ Πόσο σπάνιο", "Απειλείται: λιγότερες από 10.000"]], "name": "Λεοπάρδαλη του χιονιού", "text": "Ζει στα ψηλά χιονισμένα βουνά της Ασίας. Τυλίγει τη μακριά ουρά της γύρω της για να ζεσταθεί.", "by": "Irbis1983", "lic": "Public domain", "licUrl": "", "src": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"},
+  {"img": "animal-seal.jpg", "info": [["📍 Ζει", "Στη Μεσόγειο, κυρίως στο Αιγαίο, και σε λίγα μέρη του Ατλαντικού"], ["🍽️ Τρώει", "Ψάρια και χταπόδια"], ["📏 Μέγεθος", "Περίπου 2,4 μέτρα"], ["⚠️ Πόσο σπάνιο", "Έχουν μείνει μόνο 800 έως 1.000"]], "name": "Μεσογειακή φώκια", "text": "Είναι από τις πιο σπάνιες φώκιες του κόσμου, και πολλές ζουν στην Ελλάδα! Γεννάει τα μωρά της σε θαλασσινές σπηλιές.", "by": "Marinko Babić", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Monachus_monachus_DSC_0274.jpg"},
+  {"img": "animal-shoebill.jpg", "info": [["📍 Ζει", "Σε μεγάλους βάλτους, από το Νότιο Σουδάν ως τη Ζάμπια"], ["🍽️ Τρώει", "Κυρίως ψάρια"], ["📏 Μέγεθος", "Μέχρι περίπου 1,4 μέτρα ψηλό"], ["⚠️ Πόσο σπάνιο", "Απειλείται, γιατί χάνονται οι βάλτοι του"]], "name": "Παπουτσοράμφος", "text": "Το ράμφος του μοιάζει με παπούτσι! Ζει στους βάλτους της Αφρικής και στέκεται ακίνητος πολλή ώρα για να πιάσει ψάρια.", "by": "Bob Owen", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Balaeniceps_rex_-Ueno_Zoo,_Tokyo,_Japan-8a.jpg"},
+  {"img": "animal-caretta.jpg", "info": [["📍 Ζει", "Σε ωκεανούς και στη Μεσόγειο"], ["🍽️ Τρώει", "Μέδουσες, καβούρια, κοχύλια"], ["📏 Μέγεθος", "Καβούκι περίπου 90 εκατοστά, περίπου 135 κιλά"], ["⚠️ Πόσο σπάνιο", "Απειλείται: θέλει 17-33 χρόνια για να μεγαλώσει"]], "name": "Καρέτα καρέτα", "text": "Είναι θαλάσσια χελώνα που γεννάει και σε παραλίες της Ελλάδας! Τα αυγά της τα κρύβει μέσα στην άμμο.", "by": "ukanda", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Loggerhead_sea_turtle.jpg"},
+  {"img": "animal-quokka.jpg", "info": [["📍 Ζει", "Σε μια μικρή περιοχή της νοτιοδυτικής Αυστραλίας"], ["🍽️ Τρώει", "Φυτά"], ["📏 Μέγεθος", "Σαν μια γάτα"], ["⚠️ Πόσο σπάνιο", "Απειλείται"]], "name": "Κουόκα", "text": "Το πρόσωπό του μοιάζει σαν να χαμογελάει! Είναι συγγενής του καγκουρό και κουβαλάει το μωρό του σε μάρσιπο.", "by": "Christophe95", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Setonix_brachyurus_on_Rottnest_Island_1.jpg"},
+  {"img": "animal-tamarin.jpg", "info": [["📍 Ζει", "Μόνο στα δάση γύρω από το Ρίο ντε Ζανέιρο, στη Βραζιλία"], ["🍽️ Τρώει", "Φρούτα, έντομα και μικρά ζωάκια"], ["📏 Μέγεθος", "Περίπου 25 εκατοστά και μακριά ουρά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει: περίπου 4.800 στη φύση"]], "name": "Χρυσός ταμαρίνος", "text": "Είναι μικρή μαϊμού με χρυσή χαίτη σαν λιονταριού!", "by": "Daderot", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Leontopithecus_rosalia_-_Copenhagen_Zoo_-_DSC09082.JPG"},
+  {"img": "animal-eagle.jpg", "info": [["📍 Ζει", "Στα δάση των Φιλιππίνων"], ["🍽️ Τρώει", "Μικρά ζώα του δάσους"], ["📏 Μέγεθος", "86 έως 102 εκατοστά, 4 έως 8 κιλά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει πάρα πολύ, γιατί κόβονται τα δάση"]], "name": "Αετός των Φιλιππίνων", "text": "Είναι από τους πιο μεγάλους αετούς του κόσμου και το εθνικό πουλί των Φιλιππίνων. Έχει ένα φουντωτό λοφίο!", "by": "Aimee Valencia", "lic": "CC BY 4.0", "licUrl": "https://creativecommons.org/licenses/by/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Pamarayeg_IIIx2_(cropped).jpg"},
+  {"img": "animal-numbat.jpg", "info": [["📍 Ζει", "Σε λίγα μέρη της Αυστραλίας"], ["🍽️ Τρώει", "Τερμίτες"], ["📏 Μέγεθος", "Περίπου σαν σκίουρος"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει"]], "name": "Νούμπατ", "text": "Τρώει σχεδόν μόνο τερμίτες και έχει όμορφες άσπρες ρίγες. Βγαίνει έξω την ημέρα!", "by": "JJ Harrison", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Numbat,_Dryandra_Woodland,_Western_Australia.jpg"},
+  {"img": "animal-gharial.jpg", "info": [["📍 Ζει", "Σε ποτάμια στη βόρεια Ινδία και γύρω της"], ["🍽️ Τρώει", "Ψάρια"], ["📏 Μέγεθος", "Τα αρσενικά 3 έως 6 μέτρα"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει πάρα πολύ"]], "name": "Γκάριαλ", "text": "Μοιάζει με κροκόδειλο με πολύ λεπτή μύτη και έχει 110 κοφτερά δόντια για να πιάνει ψάρια!", "by": "Charles J. Sharp", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Gharial_(Gavialis_gangeticus)_male.jpg"},
+  {"img": "animal-proboscis.jpg", "info": [["📍 Ζει", "Μόνο στο νησί Βόρνεο, στην Ασία"], ["🍽️ Τρώει", "Φύλλα και φρούτα"], ["📏 Μέγεθος", "Περίπου 70 εκατοστά και μακριά ουρά"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει"]], "name": "Μαϊμού με τη μεγάλη μύτη", "text": "Τα αρσενικά έχουν τεράστια μύτη! Ζουν πάνω στα δέντρα, κοντά στο νερό.", "by": "David Dennis", "lic": "CC BY-SA 2.0", "licUrl": "https://creativecommons.org/licenses/by-sa/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Proboscis_Monkey_in_Borneo.jpg"},
+  {"img": "animal-ayeaye.jpg", "info": [["📍 Ζει", "Μόνο στο νησί Μαδαγασκάρη"], ["🍽️ Τρώει", "Σκουληκάκια, καρπούς και φρούτα"], ["📏 Μέγεθος", "Το μεγαλύτερο νυχτόβιο πρωτεύον του κόσμου"], ["⚠️ Πόσο σπάνιο", "Κινδυνεύει"]], "name": "Άι-άι", "text": "Είναι λεμούριος που βγαίνει τη νύχτα. Χτυπάει τα κλαδιά με το δάχτυλό του και ακούει αν έχουν μέσα σκουληκάκια!", "by": "nomis-simon", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Wild_aye_aye.jpg"},
 ];
 let bag = [], prize;
 function nextAnimal() {
@@ -180,8 +191,46 @@ function link(href, text) { const a = document.createElement("a"); a.href = href
 function showPrize() {
   $("pimg").style.display = ""; $("pimg").src = prize.img; $("pimg").alt = prize.name;
   $("pname").textContent = prize.name; $("ptext").textContent = prize.text;
+  $("pinfo").replaceChildren(...prize.info.map(([k, v]) => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = k + ": "; li.append(b, v); return li; }));
   $("pcred").replaceChildren("Φωτογραφία: " + prize.by + " · ", prize.licUrl ? link(prize.licUrl, prize.lic) : prize.lic, " · ", link(prize.src, "Wikimedia Commons"));
   $("prize").style.display = "";
+}
+// Ερωτήσεις πολλαπλής επιλογής: η πρώτη απάντηση της λίστας είναι η σωστή.
+const QUESTIONS = [
+  ["Πόσες πλευρές έχει το τρίγωνο;", "3", "2", "4"],
+  ["Πόσες γωνίες έχει το τετράγωνο;", "4", "3", "5"],
+  ["Πόσες γωνίες έχει ο κύκλος;", "Καμία", "1", "4"],
+  ["Ποιο από αυτά έχει 4 ίσες πλευρές;", "Ο ρόμβος", "Το τρίγωνο", "Ο κύκλος"],
+  ["Τι σχήμα έχει μια μπάλα;", "Σφαίρα", "Κύλινδρος", "Ρόμβος"],
+  ["Τι σχήμα έχει ένα κουτί αναψυκτικού;", "Κύλινδρος", "Σφαίρα", "Τρίγωνο"],
+  ["Ποιο κυλάει προς όλες τις μεριές;", "Η σφαίρα", "Ο κύλινδρος", "Το τετράγωνο"],
+  ["Πόσες ορθές γωνίες έχει το ορθογώνιο;", "4", "2", "Καμία"],
+  ["Τι σχήμα έχει ο πάτος ενός κυλίνδρου;", "Κύκλος", "Τετράγωνο", "Τρίγωνο"],
+  ["Ποιο από αυτά είναι στερεό σχήμα;", "Η σφαίρα", "Ο κύκλος", "Το τρίγωνο"],
+  ["Ποιο από αυτά είναι επίπεδο σχήμα;", "Ο ρόμβος", "Η σφαίρα", "Ο κύλινδρος"],
+  ["Κόβεις ένα τετράγωνο από γωνία σε γωνία. Τι παίρνεις;", "2 τρίγωνα", "2 τετράγωνα", "2 κύκλους"],
+  ["Πόσες πλευρές έχει ο ρόμβος;", "4", "3", "6"],
+  ["Ποιο έχει πάντα 4 ίσες πλευρές ΚΑΙ 4 ορθές γωνίες;", "Το τετράγωνο", "Ο ρόμβος", "Το ορθογώνιο"],
+  ["Στο ορθογώνιο, οι απέναντι πλευρές είναι...", "ίσες", "διαφορετικές", "στρογγυλές"],
+];
+let qbag = [];
+const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+function quiz() {
+  if (!qbag.length) qbag = mix(QUESTIONS);
+  const [q, right, ...wrong] = qbag.pop();
+  let done = false;
+  locked = true; $("qq").textContent = q; $("qm").textContent = ""; $("quiz").style.display = "flex"; say(q);
+  $("qa").replaceChildren(...mix([right, ...wrong]).map(t => {
+    const b = document.createElement("button"); b.textContent = t;
+    b.onclick = () => {
+      if (done || b.disabled) return;
+      if (t === right) {
+        done = true; b.classList.add("yes"); $("qm").textContent = "Μπράβο! Σωστά! 🎉"; say("Μπράβο!"); beep([523, 659, 784]); stars++; draw();
+        setTimeout(() => { $("quiz").style.display = "none"; stars < GOAL ? next() : win(); }, 1500);
+      } else { b.disabled = true; b.classList.add("no"); $("qm").textContent = "Όχι αυτό. Δοκίμασε ξανά!"; say("Όχι αυτό. Δοκίμασε ξανά!"); beep([220]); }
+    };
+    return b;
+  }));
 }
 const GOAL = 5;
 let want, stars, locked = true, audio;
@@ -199,6 +248,7 @@ function beep(notes) {
   });
 }
 function next() {
+  if (stars === 1 || stars === 3) return quiz();   // το 2ο και το 4ο αστέρι είναι ερώτηση
   const keys = Object.keys(SHAPES).filter(k => k !== want);
   want = keys[Math.floor(Math.random() * keys.length)];
   $("ask").textContent = SHAPES[want].ask + " 🔊"; $("msg").textContent = ""; locked = false;
