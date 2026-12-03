@@ -18,6 +18,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(s
 svg{flex:1;min-height:0;width:100%}
 .r{stroke:#222;stroke-width:3;stroke-linejoin:round;cursor:pointer}
 .fix{pointer-events:none}
+.r,.fix *{vector-effect:non-scaling-stroke}
 #pal{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:6px 8px}
 #pal button{width:38px;height:38px;border-radius:50%;border:3px solid #fff8;box-shadow:0 2px 4px #0005;padding:0}
 #pal button.on{border:4px solid #fff;transform:scale(1.18)}
@@ -94,24 +95,36 @@ svg{flex:1;min-height:0;width:100%}
 
 <template id="axolotl"><svg>
   <rect class="r" x="0" y="0" width="300" height="320" rx="14"/>
-  <path class="r" d="M0 250 Q150 232 300 250 L300 320 L0 320Z"/>
-  <path class="r" d="M262 252 Q246 190 270 130 Q286 190 276 252Z"/>
-  <path class="r" d="M28 256 Q14 210 32 170 Q48 215 42 256Z"/>
-  <path class="r" d="M158 188 L148 222 L136 226 L156 228 L164 190Z"/>
-  <path class="r" d="M236 190 L244 222 L234 228 L254 228 L246 190Z"/>
-  <path class="r" d="M150 150 C110 140 60 152 12 176 C60 192 110 196 150 192Z"/>
-  <path class="r" d="M150 160 C110 158 60 166 20 176 C60 183 110 186 150 184Z"/>
-  <path class="r" d="M140 154 C170 145 210 147 232 153 L234 194 C210 202 170 200 140 190Z"/>
-  <path class="r" d="M142 186 C175 197 210 199 234 191 L234 197 C208 205 172 203 142 192Z"/>
-  <path class="r" d="M222 148 L214 112 L221 117 L218 104 L226 112 L228 98 L232 112 L238 104 L236 146Z"/>
-  <path class="r" d="M234 150 L242 112 L247 120 L252 106 L254 121 L262 114 L248 154Z"/>
-  <path class="r" d="M226 160 L196 142 L204 150 L192 150 L204 158 L194 164 L224 170Z"/>
-  <path class="r" d="M224 150 C240 134 274 131 292 147 C301 158 299 172 290 181 C275 193 245 197 228 193Z"/>
-  <path class="r" d="M152 190 L138 222 L124 228 L148 230 L162 194Z"/>
-  <path class="r" d="M222 192 L232 224 L220 232 L246 232 L236 194Z"/>
-  <ellipse class="r" cx="170" cy="166" rx="6" ry="4"/><ellipse class="r" cx="196" cy="160" rx="5" ry="3"/><ellipse class="r" cx="208" cy="178" rx="6" ry="4"/><ellipse class="r" cx="100" cy="170" rx="5" ry="3"/>
-  <g class="fix"><circle cx="270" cy="152" r="4.5" fill="#222"/><circle cx="271" cy="151" r="1.4" fill="#fff"/>
-  <path d="M294 170 Q272 182 250 178" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/></g>
+  <path class="r" d="M170 0 L300 0 L300 70 C260 60 210 55 175 40Z"/>
+  <path class="r" d="M0 240 Q150 228 300 242 L300 320 L0 320Z"/>
+  <path class="r" d="M14 240 Q2 160 22 80 Q34 160 28 240Z"/>
+  <path class="r" d="M36 240 Q44 170 34 110 Q56 170 50 240Z"/>
+  <path class="r" d="M236 300 C240 270 270 262 290 280 C292 300 270 310 236 300Z"/>
+  <g transform="translate(2 82) scale(0.34)">
+    <path class="r" d="M620 160 L612 110 L620 118 L622 98 L630 112 L638 96 L641 114 L650 106 L642 160Z"/>
+    <path class="r" d="M672 162 L668 118 L676 124 L680 108 L688 122 L697 112 L693 130 L702 127 L690 164Z"/>
+    <path class="r" d="M630 358 L645 385 L638 398 L660 406 L682 400 L660 390 L652 356Z"/>
+    <path class="r" d="M25 322 C100 262 200 182 300 147 C380 135 440 140 480 150 L480 168 C380 166 280 190 200 230 C130 266 80 296 25 322Z"/>
+    <path class="r" d="M25 322 C90 290 170 222 260 197 C340 176 440 166 540 170 L560 352 C480 382 380 392 300 372 C220 352 120 336 25 322Z"/>
+    <path class="r" d="M170 340 C240 356 330 382 430 386 C480 386 520 374 552 360 L556 372 C520 390 470 398 420 398 C330 396 240 372 170 350Z"/>
+    <path class="r" d="M300 315 C290 330 280 345 283 360 L262 405 L250 416 L258 432 L268 420 L276 434 L281 416 L298 372 C305 356 312 342 320 326Z"/>
+    <path class="r" d="M498 175 C560 150 680 145 760 175 C812 196 846 234 846 266 C846 302 800 322 740 342 C680 360 600 366 560 352 C528 320 508 252 498 175Z"/>
+    <path class="r" d="M502 340 L440 345 C424 350 419 366 424 382 L410 436 L397 446 L402 462 L412 452 L415 472 L424 456 L433 466 L433 446 L441 392 C452 376 482 368 508 364Z"/>
+    <path class="r" d="M510 120 L494 126 L505 135 L487 141 L502 150 L484 158 L500 166 L482 176 L500 183 L487 194 L530 202 C521 172 514 142 510 120Z"/>
+    <path class="r" d="M530 202 C521 172 514 142 510 120 L523 121 C529 150 536 176 544 200Z"/>
+    <path class="r" d="M492 206 L477 213 L487 223 L471 231 L486 239 L474 249 L492 254 L542 238 C526 226 506 214 492 206Z"/>
+    <path class="r" d="M542 238 C526 226 506 214 492 206 L497 196 C512 204 532 216 548 228Z"/>
+    <path class="r" d="M506 288 L492 300 L506 304 L497 318 L514 312 L512 326 L528 312 L550 290 C536 282 520 282 506 288Z"/>
+    <path class="r" d="M550 290 C536 282 520 282 506 288 L510 280 C524 274 540 274 554 280Z"/>
+    <ellipse class="r" cx="610" cy="205" rx="10" ry="7"/><ellipse class="r" cx="672" cy="192" rx="8" ry="6"/><ellipse class="r" cx="770" cy="215" rx="9" ry="6"/>
+    <ellipse class="r" cx="640" cy="290" rx="10" ry="7"/><ellipse class="r" cx="420" cy="225" rx="9" ry="6"/><ellipse class="r" cx="240" cy="255" rx="10" ry="6"/><ellipse class="r" cx="140" cy="292" rx="9" ry="6"/>
+    <g class="fix" fill="none" stroke="#222" stroke-linecap="round">
+      <path stroke-width="1.6" d="M310 200 C305 250 308 300 318 350 M340 192 C335 245 338 300 348 358 M370 186 C365 240 368 300 378 364 M400 181 C395 236 398 300 408 368 M430 178 C426 232 429 298 438 370 M460 176 C456 230 459 296 468 370"/>
+      <path stroke-width="3" d="M842 282 C802 306 760 316 700 318"/>
+      <circle cx="722" cy="247" r="15" fill="#e8e4c8" stroke-width="2.5"/><circle cx="722" cy="247" r="8" fill="#222" stroke="none"/><circle cx="725" cy="244" r="2.5" fill="#fff" stroke="none"/>
+      <circle cx="796" cy="282" r="4" fill="#222" stroke="none"/>
+    </g>
+  </g>
 </svg></template>
 
 <template id="kakapo"><svg>
@@ -161,7 +174,7 @@ const ALL = [{"img": "animal-redpanda.jpg", "name": "Κόκκινο πάντα",
 // Τα χρώματα του κάθε ζώου (από τη φωτογραφία), και μερικά για το φόντο.
 const PAINT = [
   {id: "redpanda", colors: ["#b5400f", "#d9692a", "#2a1710", "#ffffff", "#efe0c0", "#5a3d25", "#4f7d3a", "#c9d9c0"]},
-  {id: "axolotl", colors: ["#6b6a3a", "#8f8a55", "#45452a", "#b9ad86", "#7a4e4e", "#2e4a2e", "#5aa25a", "#d8d2c2"]},
+  {id: "axolotl", colors: ["#6b6a3a", "#8f8a55", "#45452a", "#b9ad86", "#4f3036", "#2e4a2e", "#5aa25a", "#d8d2c2"]},
   {id: "kakapo", colors: ["#6f8f2f", "#a7b04a", "#d9c88a", "#b9b6a6", "#3c4a1c", "#7d7f86", "#7a5a35", "#bcd0a8"]},
   {id: "quokka", colors: ["#7a6048", "#9c8466", "#c8b394", "#2e241c", "#b38a6a", "#7c9a3a", "#ddd2bb", "#cfe0e8"]}
 ];
