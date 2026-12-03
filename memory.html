@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Κάρτες μνήμης</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1f5f4a;font-family:-apple-system,"Segoe UI",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
+#top{position:relative;text-align:center;color:#fff;padding:10px 12px 4px}
+#top h1{margin:0;font-size:22px}
+#info{font-size:17px;color:#ffe9a8;min-height:24px;margin-top:4px}
+.home{position:absolute;left:8px;top:8px;font-size:26px;text-decoration:none;background:#ffffff22;border-radius:14px;padding:2px 8px}
+#board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:8px 10px 12px;box-sizing:border-box;max-width:520px;width:100%;margin:0 auto}
+#board.big{grid-template-columns:repeat(4,1fr)}
+.card{position:relative;perspective:600px;cursor:pointer;min-height:0}
+.in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.card.up .in,.card.ok .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 3px 6px #0005}
+.b{background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#ffc21a 10px 20px);display:flex;align-items:center;justify-content:center;font-size:34px}
+.f{transform:rotateY(180deg);background:#fff}
+.f img{width:100%;height:100%;object-fit:cover;display:block}
+.f span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:2px}
+.card.ok .f{box-shadow:0 0 0 4px #56d17c}
+.card.ok{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.08)}}
+#over{position:fixed;inset:0;background:#1f5f4aee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;text-align:center;padding:20px;overflow:auto;box-sizing:border-box}
+#over h2{margin:0;font-size:30px}#over p{margin:0;font-size:19px}
+#list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:440px}
+#list div{width:96px;font-size:13px}#list img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.go{font:700 21px -apple-system,sans-serif;padding:14px 30px;border:0;border-radius:40px;background:#ffd23f;color:#1f5f4a;text-decoration:none}
+#btns{display:flex;flex-direction:column;gap:12px}
+#cred{font-size:10px;color:#cde;max-width:440px}#cred a{color:#cde}
+</style>
+</head>
+<body>
+<div id="top"><a class="home" href="index.html" aria-label="Μενού">🏠</a><h1>🃏 Κάρτες μνήμης</h1><div id="info"></div></div>
+<div id="board"></div>
+<div id="over">
+  <h2 id="ot">🃏 Κάρτες μνήμης</h2>
+  <p id="op">Γύρισε δύο κάρτες. Βρες τα ζώα που είναι ίδια!</p>
+  <div id="list"></div>
+  <div id="btns">
+    <button class="go" data-n="6">🙂 Εύκολο (12 κάρτες)</button>
+    <button class="go" data-n="8">😎 Δύσκολο (16 κάρτες)</button>
+    <a class="go" href="index.html">🏠 Άλλο παιχνίδι</a>
+  </div>
+  <small id="cred"></small>
+</div>
+<script>
+const ANIMALS = [{"img": "animal-redpanda.jpg", "name": "Κόκκινο πάντα", "by": "Mathias Appel", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"}, {"img": "animal-axolotl.jpg", "name": "Αξολότλ", "by": "LoKiLeCh", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "src": "https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg"}, {"img": "animal-okapi.jpg", "name": "Οκάπι", "by": "Daniel Jolivet", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"}, {"img": "animal-kakapo.jpg", "name": "Κακάπο", "by": "Department of Conservation (NZ)", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg"}, {"img": "animal-pangolin.jpg", "name": "Παγκολίνος", "by": "David Brossard / U.S. Fish and Wildlife Service", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Manis_temminckii_(29645803646).jpg"}, {"img": "animal-snowleopard.jpg", "name": "Λεοπάρδαλη του χιονιού", "by": "Irbis1983", "lic": "Public domain", "licUrl": "", "src": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"}, {"img": "animal-seal.jpg", "name": "Μεσογειακή φώκια", "by": "Marinko Babić", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Monachus_monachus_DSC_0274.jpg"}, {"img": "animal-shoebill.jpg", "name": "Παπουτσοράμφος", "by": "Bob Owen", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Balaeniceps_rex_-Ueno_Zoo,_Tokyo,_Japan-8a.jpg"}, {"img": "animal-caretta.jpg", "name": "Καρέτα καρέτα", "by": "ukanda", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Loggerhead_sea_turtle.jpg"}, {"img": "animal-quokka.jpg", "name": "Κουόκα", "by": "Christophe95", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Setonix_brachyurus_on_Rottnest_Island_1.jpg"}, {"img": "animal-tamarin.jpg", "name": "Χρυσός ταμαρίνος", "by": "Daderot", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Leontopithecus_rosalia_-_Copenhagen_Zoo_-_DSC09082.JPG"}, {"img": "animal-eagle.jpg", "name": "Αετός των Φιλιππίνων", "by": "Aimee Valencia", "lic": "CC BY 4.0", "licUrl": "https://creativecommons.org/licenses/by/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Pamarayeg_IIIx2_(cropped).jpg"}, {"img": "animal-numbat.jpg", "name": "Νούμπατ", "by": "JJ Harrison", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Numbat,_Dryandra_Woodland,_Western_Australia.jpg"}, {"img": "animal-gharial.jpg", "name": "Γκάριαλ", "by": "Charles J. Sharp", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Gharial_(Gavialis_gangeticus)_male.jpg"}, {"img": "animal-proboscis.jpg", "name": "Μαϊμού με τη μεγάλη μύτη", "by": "David Dennis", "lic": "CC BY-SA 2.0", "licUrl": "https://creativecommons.org/licenses/by-sa/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Proboscis_Monkey_in_Borneo.jpg"}, {"img": "animal-ayeaye.jpg", "name": "Άι-άι", "by": "nomis-simon", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Wild_aye_aye.jpg"}];
+const board = document.getElementById("board"), info = document.getElementById("info"), over = document.getElementById("over");
+let first = null, lock = false, found = 0, moves = 0, chosen = [];
+
+let ac;
+function beep(f, d) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; g.gain.value = .15; o.connect(g); g.connect(ac.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+function say(t) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "el-GR"; speechSynthesis.speak(u); } catch (e) {}
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function start(n) {
+  chosen = shuffle(ANIMALS.slice()).slice(0, n);
+  const cards = shuffle(chosen.concat(chosen));
+  board.className = n > 6 ? "big" : "";
+  board.innerHTML = "";
+  cards.forEach(a => {
+    const c = document.createElement("div");
+    c.className = "card"; c.dataset.img = a.img; c.dataset.name = a.name;
+    c.innerHTML = '<div class="in"><div class="b">🐾</div><div class="f"><img src="' + a.img + '" alt=""><span>' + a.name + '</span></div></div>';
+    c.onclick = () => flip(c);
+    board.appendChild(c);
+  });
+  first = null; lock = false; found = 0; moves = 0;
+  info.textContent = "Βρες τα ζευγάρια! 0 / " + n;
+  over.style.display = "none";
+}
+
+function flip(c) {
+  if (lock || c === first || c.classList.contains("up") || c.classList.contains("ok")) return;
+  c.classList.add("up"); beep(520, .08);
+  if (!first) { first = c; return; }
+  moves++;
+  const a = first, b = c; first = null;
+  if (a.dataset.img === b.dataset.img) {
+    a.classList.add("ok"); b.classList.add("ok");
+    found++;
+    beep(660, .12); setTimeout(() => beep(880, .18), 120);
+    info.textContent = "Μπράβο! " + a.dataset.name + " ✨ " + found + " / " + chosen.length;
+    say(a.dataset.name);
+    if (found === chosen.length) setTimeout(win, 900);
+  } else {
+    lock = true; beep(200, .2);
+    info.textContent = "Όχι ίδια. Θυμήσου πού ήταν! " + found + " / " + chosen.length;
+    setTimeout(() => { a.classList.remove("up"); b.classList.remove("up"); lock = false; }, 1000);
+  }
+}
+
+function win() {
+  document.getElementById("ot").textContent = "🎉 Τα βρήκες όλα!";
+  document.getElementById("op").textContent = "Τα κατάφερες με " + moves + " γύρους. Θες να ξαναπαίξεις;";
+  document.getElementById("list").innerHTML = chosen.map(a => '<div><img src="' + a.img + '" alt="">' + a.name + '</div>').join("");
+  document.getElementById("cred").innerHTML = "Φωτογραφίες από Wikimedia Commons: " + chosen.map(a =>
+    '<a href="' + a.src + '" target="_blank" rel="noopener">' + a.name + '</a>: ' + a.by + ', <a href="' + a.licUrl + '" target="_blank" rel="noopener">' + a.lic + '</a>').join(" · ");
+  over.style.display = "flex";
+  say("Μπράβο! Τα βρήκες όλα!");
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2), i * 150));
+}
+
+document.querySelectorAll("button.go").forEach(b => b.onclick = () => start(+b.dataset.n));
+</script>
+</body>
+</html>
