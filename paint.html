@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ζωγραφική</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#7a3e8f;font-family:-apple-system,"Segoe UI",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box;color:#fff}
+.home{position:absolute;left:8px;top:8px;font-size:26px;text-decoration:none;background:#ffffff22;border-radius:14px;padding:2px 8px;z-index:1}
+#top{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px 4px 64px;min-height:44px}
+#top h1{margin:0;font-size:21px;flex:1}
+#photo{height:19vh;max-width:46vw;border-radius:12px;object-fit:cover;box-shadow:0 3px 6px #0006;display:none}
+#play{flex:1;min-height:0;display:none;flex-direction:column}
+#side{display:flex;align-items:center;gap:10px;padding:4px 10px}
+#side p{margin:0;font-size:16px;color:#ffe9a8;flex:1}
+svg{flex:1;min-height:0;width:100%}
+.r{stroke:#222;stroke-width:3;stroke-linejoin:round;cursor:pointer}
+.fix{pointer-events:none}
+#pal{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:6px 8px}
+#pal button{width:38px;height:38px;border-radius:50%;border:3px solid #fff8;box-shadow:0 2px 4px #0005;padding:0}
+#pal button.on{border:4px solid #fff;transform:scale(1.18)}
+#tools{display:flex;justify-content:center;gap:10px;padding:4px 8px 10px}
+.btn{font:700 17px -apple-system,sans-serif;padding:10px 16px;border:0;border-radius:30px;background:#ffd23f;color:#5a2a6a}
+.btn.grey{background:#e4d6ea}
+#pick{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 12px 16px;text-align:center}
+#pick p{margin:0;font-size:19px;color:#ffe9a8}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px}
+#grid button{border:0;border-radius:18px;background:#fff;padding:6px;font:700 16px -apple-system,sans-serif;color:#5a2a6a}
+#grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px}
+#cred{font-size:10px;color:#e8d8ee;max-width:420px}#cred a{color:#e8d8ee}
+#done{position:fixed;inset:0;background:#7a3e8fee;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:20px;text-align:center;overflow:auto}
+#done h2{margin:0;font-size:30px}
+#done .pair{display:flex;gap:10px;justify-content:center;align-items:center;width:100%;max-width:460px}
+#done .pair > *{width:48%;border-radius:14px;background:#fff}
+#done img{object-fit:cover;aspect-ratio:1}
+</style>
+</head>
+<body>
+<a class="home" href="index.html" aria-label="Μενού">🏠</a>
+<div id="top"><h1 id="title">🎨 Ζωγραφική</h1></div>
+
+<div id="pick">
+  <p>Ποιο ζώο θέλεις να ζωγραφίσεις;</p>
+  <div id="grid"></div>
+  <small id="cred"></small>
+</div>
+
+<div id="play">
+  <div id="side"><img id="photo" alt=""><p>Κοίτα τη φωτογραφία και βάψε το ζώο με τα χρώματά του! Διάλεξε χρώμα και άγγιξε ένα κομμάτι.</p></div>
+  <svg id="pic" viewBox="0 0 300 320"></svg>
+  <div id="pal"></div>
+  <div id="tools"><button class="btn grey" id="back">⬅️ Άλλο ζώο</button><button class="btn grey" id="clear">🧽 Σβήσ' τα</button><button class="btn" id="fin">✅ Τέλειωσα!</button></div>
+</div>
+
+<div id="done">
+  <h2>🎉 Μπράβο!</h2>
+  <p id="dtext" style="margin:0;font-size:19px"></p>
+  <div class="pair"><div id="mine"></div><img id="dphoto" alt=""></div>
+  <button class="btn" id="again">🎨 Άλλο ζώο</button>
+  <a class="btn grey" href="index.html" style="text-decoration:none">🏠 Άλλο παιχνίδι</a>
+</div>
+
+<!-- Ζωγραφιές: κάθε class="r" είναι κομμάτι που βάφεται. -->
+<template id="redpanda"><svg>
+  <rect class="r" x="0" y="0" width="300" height="320" rx="14"/>
+  <path class="r" d="M0 286 Q150 268 300 288 L300 310 Q150 292 0 308Z"/>
+  <defs><clipPath id="tailc"><path d="M195 225 C255 240 292 200 282 150 C274 108 240 104 237 128 C252 168 238 200 192 200Z"/></clipPath></defs>
+  <path class="r" d="M195 225 C255 240 292 200 282 150 C274 108 240 104 237 128 C252 168 238 200 192 200Z"/>
+  <g clip-path="url(#tailc)"><rect class="r" x="225" y="140" width="80" height="14"/><rect class="r" x="225" y="172" width="80" height="14"/><rect class="r" x="214" y="190" width="14" height="60"/></g>
+  <path class="fix" fill="none" stroke="#222" stroke-width="3" d="M195 225 C255 240 292 200 282 150 C274 108 240 104 237 128 C252 168 238 200 192 200Z"/>
+  <ellipse class="r" cx="150" cy="205" rx="62" ry="68"/>
+  <ellipse class="r" cx="125" cy="262" rx="18" ry="24"/>
+  <ellipse class="r" cx="175" cy="262" rx="18" ry="24"/>
+  <path class="r" d="M92 85 L80 35 Q110 40 125 62Z"/>
+  <path class="r" d="M208 85 L220 35 Q190 40 175 62Z"/>
+  <path class="r" d="M96 72 L89 47 Q107 51 115 63Z"/>
+  <path class="r" d="M204 72 L211 47 Q193 51 185 63Z"/>
+  <ellipse class="r" cx="150" cy="110" rx="68" ry="55"/>
+  <ellipse class="r" cx="100" cy="126" rx="17" ry="14"/>
+  <ellipse class="r" cx="200" cy="126" rx="17" ry="14"/>
+  <ellipse class="r" cx="150" cy="136" rx="32" ry="24"/>
+  <ellipse class="r" cx="122" cy="88" rx="11" ry="7"/>
+  <ellipse class="r" cx="178" cy="88" rx="11" ry="7"/>
+  <path class="r" d="M120 114 Q116 132 128 152 L136 148 Q127 130 131 114Z"/>
+  <path class="r" d="M180 114 Q184 132 172 152 L164 148 Q173 130 169 114Z"/>
+  <g class="fix"><circle cx="126" cy="106" r="7" fill="#222"/><circle cx="174" cy="106" r="7" fill="#222"/><circle cx="128" cy="104" r="2" fill="#fff"/><circle cx="176" cy="104" r="2" fill="#fff"/>
+  <ellipse cx="150" cy="128" rx="9" ry="6" fill="#222"/><path d="M150 134 Q150 142 141 146 M150 134 Q150 142 159 146" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>
+</svg></template>
+
+<template id="axolotl"><svg>
+  <rect class="r" x="0" y="0" width="300" height="320" rx="14"/>
+  <path class="r" d="M0 285 Q150 265 300 285 L300 320 L0 320Z"/>
+  <path class="r" d="M250 290 Q236 240 258 190 Q272 240 264 290Z"/>
+  <path class="r" d="M30 292 Q20 250 36 215 Q50 255 44 292Z"/>
+  <path class="r" d="M190 176 Q258 148 292 182 Q258 216 190 206Z"/>
+  <path class="r" d="M195 212 L205 246 L191 246 L183 214Z"/>
+  <path class="r" d="M118 212 L108 246 L122 246 L130 214Z"/>
+  <ellipse class="r" cx="165" cy="190" rx="70" ry="32"/>
+  <path class="r" d="M112 204 Q165 230 228 204 Q165 216 112 204Z"/>
+  <path class="r" d="M116 130 Q118 88 150 76 Q141 104 133 134Z"/>
+  <path class="r" d="M130 142 Q158 110 188 110 Q166 130 140 152Z"/>
+  <path class="r" d="M138 162 Q170 148 194 160 Q170 170 140 174Z"/>
+  <ellipse class="r" cx="95" cy="165" rx="58" ry="45"/>
+  <ellipse class="r" cx="72" cy="178" rx="10" ry="7"/>
+  <g class="fix"><circle cx="76" cy="150" r="7" fill="#222"/><circle cx="78" cy="148" r="2" fill="#fff"/>
+  <path d="M46 182 Q68 196 96 186" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>
+</svg></template>
+
+<template id="kakapo"><svg>
+  <rect class="r" x="0" y="0" width="300" height="320" rx="14"/>
+  <path class="r" d="M0 270 Q150 250 300 270 L300 320 L0 320Z"/>
+  <ellipse class="r" cx="125" cy="280" rx="18" ry="9"/>
+  <ellipse class="r" cx="175" cy="280" rx="18" ry="9"/>
+  <ellipse class="r" cx="150" cy="180" rx="88" ry="95"/>
+  <ellipse class="r" cx="150" cy="215" rx="46" ry="54"/>
+  <path class="r" d="M68 150 Q50 225 96 272 Q112 220 102 156Z"/>
+  <path class="r" d="M232 150 Q250 225 204 272 Q188 220 198 156Z"/>
+  <path class="r" d="M66 200 Q72 205 98 200 L100 215 Q76 220 69 214Z"/>
+  <path class="r" d="M234 200 Q228 205 202 200 L200 215 Q224 220 231 214Z"/>
+  <ellipse class="r" cx="150" cy="122" rx="56" ry="46"/>
+  <path class="r" d="M139 124 Q150 118 161 124 Q159 152 150 160 Q141 152 139 124Z"/>
+  <g class="fix"><circle cx="126" cy="112" r="7" fill="#222"/><circle cx="174" cy="112" r="7" fill="#222"/><circle cx="128" cy="110" r="2" fill="#fff"/><circle cx="176" cy="110" r="2" fill="#fff"/></g>
+</svg></template>
+
+<template id="quokka"><svg>
+  <rect class="r" x="0" y="0" width="300" height="320" rx="14"/>
+  <path class="r" d="M0 280 Q150 262 300 280 L300 320 L0 320Z"/>
+  <circle class="r" cx="100" cy="64" r="22"/>
+  <circle class="r" cx="200" cy="64" r="22"/>
+  <circle class="r" cx="100" cy="64" r="11"/>
+  <circle class="r" cx="200" cy="64" r="11"/>
+  <ellipse class="r" cx="150" cy="215" rx="75" ry="78"/>
+  <ellipse class="r" cx="150" cy="230" rx="45" ry="55"/>
+  <ellipse class="r" cx="116" cy="205" rx="13" ry="24"/>
+  <ellipse class="r" cx="184" cy="205" rx="13" ry="24"/>
+  <ellipse class="r" cx="115" cy="290" rx="26" ry="10"/>
+  <ellipse class="r" cx="185" cy="290" rx="26" ry="10"/>
+  <ellipse class="r" cx="150" cy="110" rx="65" ry="55"/>
+  <ellipse class="r" cx="150" cy="136" rx="30" ry="22"/>
+  <g class="fix"><circle cx="125" cy="100" r="7" fill="#222"/><circle cx="175" cy="100" r="7" fill="#222"/><circle cx="127" cy="98" r="2" fill="#fff"/><circle cx="177" cy="98" r="2" fill="#fff"/>
+  <ellipse cx="150" cy="126" rx="10" ry="7" fill="#222"/><path d="M135 143 Q150 157 165 143" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>
+</svg></template>
+
+<script>
+const ALL = [{"img": "animal-redpanda.jpg", "name": "Κόκκινο πάντα", "by": "Mathias Appel", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"}, {"img": "animal-axolotl.jpg", "name": "Αξολότλ", "by": "LoKiLeCh", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "src": "https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg"}, {"img": "animal-okapi.jpg", "name": "Οκάπι", "by": "Daniel Jolivet", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"}, {"img": "animal-kakapo.jpg", "name": "Κακάπο", "by": "Department of Conservation (NZ)", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg"}, {"img": "animal-pangolin.jpg", "name": "Παγκολίνος", "by": "David Brossard / U.S. Fish and Wildlife Service", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Manis_temminckii_(29645803646).jpg"}, {"img": "animal-snowleopard.jpg", "name": "Λεοπάρδαλη του χιονιού", "by": "Irbis1983", "lic": "Public domain", "licUrl": "", "src": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"}, {"img": "animal-seal.jpg", "name": "Μεσογειακή φώκια", "by": "Marinko Babić", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Monachus_monachus_DSC_0274.jpg"}, {"img": "animal-shoebill.jpg", "name": "Παπουτσοράμφος", "by": "Bob Owen", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Balaeniceps_rex_-Ueno_Zoo,_Tokyo,_Japan-8a.jpg"}, {"img": "animal-caretta.jpg", "name": "Καρέτα καρέτα", "by": "ukanda", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Loggerhead_sea_turtle.jpg"}, {"img": "animal-quokka.jpg", "name": "Κουόκα", "by": "Christophe95", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Setonix_brachyurus_on_Rottnest_Island_1.jpg"}, {"img": "animal-tamarin.jpg", "name": "Χρυσός ταμαρίνος", "by": "Daderot", "lic": "CC0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Leontopithecus_rosalia_-_Copenhagen_Zoo_-_DSC09082.JPG"}, {"img": "animal-eagle.jpg", "name": "Αετός των Φιλιππίνων", "by": "Aimee Valencia", "lic": "CC BY 4.0", "licUrl": "https://creativecommons.org/licenses/by/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Pamarayeg_IIIx2_(cropped).jpg"}, {"img": "animal-numbat.jpg", "name": "Νούμπατ", "by": "JJ Harrison", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Numbat,_Dryandra_Woodland,_Western_Australia.jpg"}, {"img": "animal-gharial.jpg", "name": "Γκάριαλ", "by": "Charles J. Sharp", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Gharial_(Gavialis_gangeticus)_male.jpg"}, {"img": "animal-proboscis.jpg", "name": "Μαϊμού με τη μεγάλη μύτη", "by": "David Dennis", "lic": "CC BY-SA 2.0", "licUrl": "https://creativecommons.org/licenses/by-sa/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Proboscis_Monkey_in_Borneo.jpg"}, {"img": "animal-ayeaye.jpg", "name": "Άι-άι", "by": "nomis-simon", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0/", "src": "https://commons.wikimedia.org/wiki/File:Wild_aye_aye.jpg"}];
+// Τα χρώματα του κάθε ζώου (από τη φωτογραφία), και μερικά για το φόντο.
+const PAINT = [
+  {id: "redpanda", colors: ["#c1440e", "#e07b39", "#3a2216", "#ffffff", "#f1e2c4", "#7a4a26", "#5e8f3c", "#bfe3f2"]},
+  {id: "axolotl", colors: ["#6b6a3a", "#8f8a55", "#45452a", "#b9ad86", "#7a4e4e", "#2e4a2e", "#5aa25a", "#d8d2c2"]},
+  {id: "kakapo", colors: ["#6f8f2f", "#a7b04a", "#d9c88a", "#e8e2c8", "#3c4a1c", "#8a8a8a", "#7a5a35", "#20304a"]},
+  {id: "quokka", colors: ["#8a6a4a", "#b89a72", "#e6d3b3", "#d9a09a", "#4a3626", "#7cb342", "#c9a25e", "#bfe3f2"]}
+];
+const $ = id => document.getElementById(id);
+let cur = null, color = null;
+
+let ac;
+function beep(f, d) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(ac.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+function say(t) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "el-GR"; speechSynthesis.speak(u); } catch (e) {}
+}
+const info = id => ALL.find(a => a.img === "animal-" + id + ".jpg");
+
+function showPick() {
+  $("pick").style.display = "flex"; $("play").style.display = "none"; $("done").style.display = "none";
+  $("title").textContent = "🎨 Ζωγραφική";
+}
+
+function openAnimal(p) {
+  cur = p; const a = info(p.id);
+  $("pick").style.display = "none"; $("play").style.display = "flex";
+  $("title").textContent = "🎨 " + a.name;
+  $("photo").src = a.img; $("photo").style.display = "block";
+  $("pic").innerHTML = $(p.id).content.querySelector("svg").innerHTML;
+  $("pic").querySelectorAll(".r").forEach(r => { r.setAttribute("fill", "#ffffff"); r.onclick = () => paint(r); });
+  $("pal").innerHTML = "";
+  p.colors.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.style.background = c; b.setAttribute("aria-label", "χρώμα");
+    b.onclick = () => pickColor(c, b);
+    $("pal").appendChild(b);
+    if (i === 0) pickColor(c, b, true);
+  });
+}
+
+function pickColor(c, b, quiet) {
+  color = c;
+  $("pal").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  if (!quiet) beep(440, .06);
+}
+
+function paint(r) { r.setAttribute("fill", color); beep(620, .07); }
+
+function finish() {
+  const a = info(cur.id);
+  $("dtext").textContent = "Αριστερά η δική σου ζωγραφιά, δεξιά η φωτογραφία: " + a.name + "!";
+  $("mine").innerHTML = '<svg viewBox="0 0 300 320" style="display:block;width:100%">' + $("pic").innerHTML + "</svg>";
+  $("dphoto").src = a.img;
+  $("done").style.display = "flex";
+  say("Μπράβο! Τι ωραία ζωγραφιά!");
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2), i * 150));
+}
+
+$("grid").innerHTML = PAINT.map((p, i) => { const a = info(p.id); return '<button data-i="' + i + '"><img src="' + a.img + '" alt="">' + a.name + "</button>"; }).join("");
+$("grid").querySelectorAll("button").forEach(b => b.onclick = () => openAnimal(PAINT[+b.dataset.i]));
+$("cred").innerHTML = "Φωτογραφίες από Wikimedia Commons: " + PAINT.map(p => { const a = info(p.id);
+  return '<a href="' + a.src + '" target="_blank" rel="noopener">' + a.name + '</a>: ' + a.by + ', <a href="' + a.licUrl + '" target="_blank" rel="noopener">' + a.lic + "</a>"; }).join(" · ");
+$("back").onclick = showPick;
+$("again").onclick = showPick;
+$("clear").onclick = () => $("pic").querySelectorAll(".r").forEach(r => r.setAttribute("fill", "#ffffff"));
+$("fin").onclick = finish;
+showPick();
+</script>
+</body>
+</html>
